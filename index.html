@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>exampleproject Font Explorer</title>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: #F8F9FB;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="root"></div>
+  <script type="text/babel">
+    const { useState } = React;
+
+    const displayFonts = [
+      { name: "Playfair Display", category: "Classic Serif", google: "Playfair+Display:wght@400;500;600;700" },
+      { name: "Lora", category: "Classic Serif", google: "Lora:wght@400;500;600;700" },
+      { name: "Libre Baskerville", category: "Classic Serif", google: "Libre+Baskerville:wght@400;700" },
+      { name: "Cormorant Garamond", category: "Classic Serif", google: "Cormorant+Garamond:wght@400;500;600;700" },
+      { name: "EB Garamond", category: "Classic Serif", google: "EB+Garamond:wght@400;500;600;700" },
+      { name: "DM Serif Display", category: "Modern Serif", google: "DM+Serif+Display" },
+      { name: "DM Serif Text", category: "Modern Serif", google: "DM+Serif+Text" },
+      { name: "Fraunces", category: "Modern Serif", google: "Fraunces:wght@400;500;600;700" },
+      { name: "Newsreader", category: "Modern Serif", google: "Newsreader:wght@400;500;600;700" },
+      { name: "Instrument Serif", category: "Modern Serif", google: "Instrument+Serif" },
+      { name: "Roboto Slab", category: "Slab Serif", google: "Roboto+Slab:wght@400;500;600;700" },
+      { name: "Zilla Slab", category: "Slab Serif", google: "Zilla+Slab:wght@400;500;600;700" },
+      { name: "Bitter", category: "Slab Serif", google: "Bitter:wght@400;500;600;700" },
+      { name: "Arvo", category: "Slab Serif", google: "Arvo:wght@400;700" },
+      { name: "Source Serif 4", category: "Transitional", google: "Source+Serif+4:wght@400;500;600;700" },
+      { name: "Spectral", category: "Transitional", google: "Spectral:wght@400;500;600;700" },
+      { name: "Merriweather", category: "Transitional", google: "Merriweather:wght@400;700" },
+      { name: "Crimson Pro", category: "Transitional", google: "Crimson+Pro:wght@400;500;600;700" },
+      { name: "Literata", category: "Transitional", google: "Literata:wght@400;500;600;700" },
+      { name: "Inter", category: "Sans-Serif", google: "Inter:wght@400;500;600;700" },
+      { name: "DM Sans", category: "Sans-Serif", google: "DM+Sans:wght@400;500;600;700" },
+      { name: "Space Grotesk", category: "Sans-Serif", google: "Space+Grotesk:wght@400;500;600;700" },
+      { name: "Outfit", category: "Sans-Serif", google: "Outfit:wght@400;500;600;700" },
+      { name: "Sora", category: "Sans-Serif", google: "Sora:wght@400;500;600;700" },
+    ];
+
+    const bodyFonts = [
+      { name: "Inter", google: "Inter:wght@400;500" },
+      { name: "DM Sans", google: "DM+Sans:wght@400;500" },
+      { name: "Source Sans 3", google: "Source+Sans+3:wght@400;500" },
+      { name: "Nunito", google: "Nunito:wght@400;500" },
+      { name: "Space Grotesk", google: "Space+Grotesk:wght@400;500" },
+      { name: "Outfit", google: "Outfit:wght@400;500" },
+    ];
+
+    const categories = ["All", "Classic Serif", "Modern Serif", "Slab Serif", "Transitional", "Sans-Serif"];
+    const weights = [
+      { label: "Regular", value: 400 },
+      { label: "Medium", value: 500 },
+      { label: "SemiBold", value: 600 },
+      { label: "Bold", value: 700 },
+    ];
+
+    const SLATE = "#334155";
+    const PURPLE = "#A78BFA";
+    const LINK = "#6D28D9";
+    const LINK_DARK = "#A78BFA"; // brand purple is accessible on dark bg
+    const INK = "#1C1917";
+    const DARK_BG = "#1E1E2E";
+
+    const SAMPLE_HEADING = "This is a great sample heading.";
+    const SAMPLE_BODY_1 = "Practical frameworks, real-world case studies, and peer support to help you lead with clarity and confidence. ";
+    const SAMPLE_BODY_LINK = "See the full content →";
+    const SAMPLE_BODY_2 = " Built for engineers and others that want to excel in their site design.";
+
+    const PALETTE = [
+      { label: "Brand Purple", hex: "#A78BFA", note: "accent · logo !" },
+      { label: "Link Violet", hex: "#6D28D9", note: "links (7:1 ✓)" },
+      { label: "Slate", hex: "#334155", note: "headings · EX text" },
+      { label: "Body", hex: "#475569", note: "body text" },
+      { label: "Muted", hex: "#94A3B8", note: "secondary" },
+      { label: "Dark BG", hex: "#1E1E2E", note: "dark mode" },
+    ];
+
+    const allFontParams = [
+      ...displayFonts.map(f => `family=${f.google}`),
+      ...bodyFonts.filter(b => !displayFonts.find(d => d.name === b.name)).map(f => `family=${f.google}`),
+    ];
+    const fontUrl = "https://fonts.googleapis.com/css2?" + allFontParams.join("&") + "&display=swap";
+    const linkEl = document.createElement("link");
+    linkEl.rel = "stylesheet";
+    linkEl.href = fontUrl;
+    document.head.appendChild(linkEl);
+
+    function Btn({ active, onClick, children, style }) {
+      return (
+        <button onClick={onClick} style={{
+          padding: "4px 11px", borderRadius: 5, fontSize: 11, cursor: "pointer",
+          border: active ? "2px solid #A78BFA" : "1px solid #E5E7EB",
+          background: active ? "#F5F3FF" : "#FFF",
+          fontWeight: active ? 600 : 400, color: "#1E293B",
+          ...style,
+        }}>{children}</button>
+      );
+    }
+
+    const BUTTONS = [
+      {
+        id: "primary",
+        label: "Primary",
+        note: "Main CTA — Get Started",
+        light: { bg: "#6D28D9", text: "#FFFFFF", hoverBg: "#5B21B6", border: "none" },
+        dark: { bg: "#6D28D9", text: "#FFFFFF", hoverBg: "#5B21B6", border: "none" },
+        example: "Enroll Now →",
+      },
+      {
+        id: "secondary",
+        label: "Secondary",
+        note: "Supporting — View Content, Learn More",
+        light: { bg: "#EDE9FE", text: "#6D28D9", hoverBg: "#DDD6FE", border: "none" },
+        dark: { bg: "#2D2B55", text: "#C4B5FD", hoverBg: "#3B3870", border: "none" },
+        example: "View Content",
+      },
+      {
+        id: "ghost",
+        label: "Ghost",
+        note: "Low-emphasis — Maybe Later, Cancel",
+        light: { bg: "transparent", text: "#334155", hoverBg: "#F1F5F9", border: "1.5px solid #E2E8F0" },
+        dark: { bg: "transparent", text: "#CBD5E1", hoverBg: "#1E2A3A", border: "1.5px solid #334155" },
+        example: "Maybe Later",
+      },
+    ];
+
+    function DemoBtn({ variant, dark }) {
+      const [hovered, setHovered] = React.useState(false);
+      const v = dark ? variant.dark : variant.light;
+      const bg = hovered ? v.hoverBg : v.bg;
+      return (
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 8 }}>
+          <button
+            onMouseEnter={() => setHovered(true)}
+            onMouseLeave={() => setHovered(false)}
+            style={{
+              fontFamily: "'Inter', sans-serif",
+              fontWeight: 600,
+              fontSize: 15,
+              padding: "11px 22px",
+              borderRadius: 8,
+              border: v.border || "none",
+              background: bg,
+              color: v.text,
+              cursor: "pointer",
+              letterSpacing: "0.01em",
+              transition: "background 150ms ease",
+              whiteSpace: "nowrap",
+            }}
+          >{variant.example}</button>
+          <div>
+            <div style={{ fontSize: 11, fontWeight: 600, color: dark ? "#94A3B8" : "#334155" }}>{variant.label}</div>
+            <div style={{ fontSize: 10, color: dark ? "#64748B" : "#94A3B8", fontFamily: "monospace", marginTop: 1 }}>
+              bg {v.bg} · {dark ? "dark" : "light"}
+            </div>
+            <div style={{ fontSize: 10, color: dark ? "#4B5563" : "#CBD5E1", fontFamily: "monospace" }}>
+              {variant.note}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    function ButtonDemo() {
+      return (
+        <div style={{ marginBottom: 20, borderRadius: 10, overflow: "hidden", border: "1px solid #E7E5E4" }}>
+          <div style={{ padding: "8px 16px", background: "#F8F9FB", borderBottom: "1px solid #E7E5E4" }}>
+            <span style={{ fontSize: 11, fontWeight: 600, color: "#64748B", textTransform: "uppercase", letterSpacing: 0.5 }}>
+              Buttons · hover to preview states
+            </span>
+          </div>
+          {/* Light */}
+          <div style={{ padding: "20px 24px", background: "#FFFFFF" }}>
+            <div style={{ fontSize: 10, color: "#94A3B8", fontWeight: 600, textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 14 }}>Light mode</div>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 32 }}>
+              {BUTTONS.map(b => <DemoBtn key={b.id} variant={b} dark={false} />)}
+            </div>
+          </div>
+          {/* Dark */}
+          <div style={{ padding: "20px 24px", background: "#1E1E2E" }}>
+            <div style={{ fontSize: 10, color: "#4B5563", fontWeight: 600, textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 14 }}>Dark mode</div>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 32 }}>
+              {BUTTONS.map(b => <DemoBtn key={b.id} variant={b} dark={true} />)}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    function FontExplorer() {
+      const [category, setCategory] = useState("All");
+      const [weight, setWeight] = useState(600);
+      const [colorMode, setColorMode] = useState("slate");
+      const [showDark, setShowDark] = useState(false);
+      const [favorites, setFavorites] = useState(new Set());
+      const [showFavsOnly, setShowFavsOnly] = useState(false);
+      const [bodyFont, setBodyFont] = useState("Inter");
+      const [showPairing, setShowPairing] = useState(true);
+
+      const textColor = colorMode === "slate" ? SLATE : INK;
+
+      const filtered = displayFonts.filter(f => {
+        if (showFavsOnly && !favorites.has(f.name)) return false;
+        if (category === "All") return true;
+        return f.category === category;
+      });
+
+      const toggleFav = (name) => {
+        setFavorites(prev => {
+          const next = new Set(prev);
+          if (next.has(name)) next.delete(name); else next.add(name);
+          return next;
+        });
+      };
+
+      const labelStyle = { fontSize: 12, color: "#64748B", marginRight: 4 };
+      const row = { display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 12, alignItems: "center" };
+
+      return (
+        <div style={{ fontFamily: "'Inter', system-ui, sans-serif", maxWidth: 960, margin: "0 auto", padding: "16px 20px" }}>
+          <h1 style={{ fontSize: 20, fontWeight: 700, color: "#1E293B", margin: "0 0 2px" }}>exampleproject Font Explorer</h1>
+          <p style={{ fontSize: 13, color: "#64748B", margin: "0 0 16px" }}>Compare display fonts paired with a body font — as they'd appear on a real page</p>
+
+          {/* Category */}
+          <div style={row}>
+            {categories.map(c => <Btn key={c} active={category === c} onClick={() => setCategory(c)} style={{ fontSize: 12, padding: "5px 12px" }}>{c}</Btn>)}
+          </div>
+
+          {/* Weight + Color + Dark */}
+          <div style={row}>
+            <span style={labelStyle}>Weight:</span>
+            {weights.map(w => <Btn key={w.value} active={weight === w.value} onClick={() => setWeight(w.value)}>{w.label}</Btn>)}
+            <span style={{ ...labelStyle, marginLeft: 12 }}>EX color:</span>
+            <Btn active={colorMode === "slate"} onClick={() => setColorMode("slate")}>Slate</Btn>
+            <Btn active={colorMode === "ink"} onClick={() => setColorMode("ink")}>Ink</Btn>
+            <Btn active={showDark} onClick={() => setShowDark(!showDark)} style={{ marginLeft: 8 }}>{showDark ? "Hide Dark" : "Show Dark"}</Btn>
+            {favorites.size > 0 && <Btn active={showFavsOnly} onClick={() => setShowFavsOnly(!showFavsOnly)} style={{ marginLeft: 8 }}>{showFavsOnly ? "Show All" : `Favorites (${favorites.size})`}</Btn>}
+          </div>
+
+          {/* Body Font */}
+          <div style={row}>
+            <span style={labelStyle}>Body font:</span>
+            {bodyFonts.map(b => <Btn key={b.name} active={bodyFont === b.name} onClick={() => setBodyFont(b.name)}>{b.name}</Btn>)}
+            <Btn active={showPairing} onClick={() => setShowPairing(!showPairing)} style={{ marginLeft: 8 }}>{showPairing ? "Hide pairing" : "Show pairing"}</Btn>
+          </div>
+
+          {/* Palette strip */}
+          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 16, marginBottom: 20, padding: "10px 14px", background: "#F8F9FB", borderRadius: 8, border: "1px solid #E2E8F0" }}>
+            <span style={{ fontSize: 11, color: "#64748B", fontWeight: 600, textTransform: "uppercase", letterSpacing: 0.5, whiteSpace: "nowrap" }}>Color palette</span>
+            {PALETTE.map(s => (
+              <div key={s.hex} style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                <div style={{ width: 20, height: 20, borderRadius: 4, background: s.hex, border: "1px solid rgba(0,0,0,0.1)", flexShrink: 0 }} />
+                <div>
+                  <div style={{ fontSize: 11, fontWeight: 600, color: "#1E293B", lineHeight: 1.2 }}>{s.label}</div>
+                  <div style={{ fontSize: 10, color: "#64748B", fontFamily: "monospace" }}>{s.hex} · {s.note}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Button preview */}
+          <ButtonDemo />
+
+          {/* Font cards */}
+          <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+            {filtered.map(f => (
+              <div key={f.name} style={{
+                border: favorites.has(f.name) ? "2px solid #A78BFA" : "1px solid #E7E5E4",
+                borderRadius: 10, overflow: "hidden",
+              }}>
+                {/* Light */}
+                <div style={{ padding: "18px 22px", background: "#FFFFFF" }}>
+                  <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between" }}>
+                    <div style={{ flex: 1 }}>
+                      <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10 }}>
+                        <span style={{ fontSize: 10, color: "#A78BFA", fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.8 }}>{f.category}</span>
+                        <span style={{ fontSize: 12, color: "#78716C" }}>{f.name}</span>
+                      </div>
+                      <div style={{ fontFamily: `'${f.name}', serif`, fontWeight: weight, fontSize: 34, lineHeight: 1.15, marginBottom: 2 }}>
+                        <span style={{ color: textColor }}>Example Project</span>
+                        <span style={{ color: PURPLE }}>!</span>
+                      </div>
+                      <div style={{ fontFamily: `'${f.name}', serif`, fontWeight: weight, fontSize: 22, lineHeight: 1.2, marginBottom: showPairing ? 18 : 0 }}>
+                        <span style={{ color: textColor }}>EX</span>
+                        <span style={{ color: PURPLE }}>!</span>
+                      </div>
+                      {showPairing && <>
+                        <div style={{ borderTop: "1px solid #F1F5F9", marginBottom: 14 }} />
+                        <div style={{ fontFamily: `'${f.name}', serif`, fontWeight: weight, fontSize: 20, lineHeight: 1.3, color: textColor, marginBottom: 10 }}>
+                          {SAMPLE_HEADING}
+                        </div>
+                        <div style={{ fontFamily: `'${bodyFont}', sans-serif`, fontSize: 14, lineHeight: 1.7, color: "#475569", fontWeight: 400 }}>
+                          {SAMPLE_BODY_1}
+                          <span style={{ color: LINK, textDecoration: "underline", cursor: "pointer", fontWeight: 500 }}>{SAMPLE_BODY_LINK}</span>
+                          {SAMPLE_BODY_2}
+                        </div>
+                        <div style={{ marginTop: 10, fontSize: 11, color: "#A78BFA", fontFamily: `'${bodyFont}', sans-serif`, fontWeight: 500 }}>
+                          Display: {f.name} · Body: {bodyFont}
+                        </div>
+                      </>}
+                    </div>
+                    <button onClick={() => toggleFav(f.name)} style={{
+                      background: "none", border: "none", cursor: "pointer", fontSize: 22, padding: "4px 8px", marginLeft: 12,
+                      color: favorites.has(f.name) ? "#A78BFA" : "#D4D4D8", flexShrink: 0,
+                    }}>
+                      {favorites.has(f.name) ? "★" : "☆"}
+                    </button>
+                  </div>
+                </div>
+
+                {/* Dark */}
+                {showDark && (
+                  <div style={{ padding: "18px 22px", background: DARK_BG }}>
+                    <div style={{ fontFamily: `'${f.name}', serif`, fontWeight: weight, fontSize: 34, lineHeight: 1.15, marginBottom: 2 }}>
+                      <span style={{ color: "#FAFAF9" }}>Example Project</span>
+                      <span style={{ color: PURPLE }}>!</span>
+                    </div>
+                    <div style={{ fontFamily: `'${f.name}', serif`, fontWeight: weight, fontSize: 22, lineHeight: 1.2, marginBottom: showPairing ? 18 : 0 }}>
+                      <span style={{ color: "#FAFAF9" }}>EX</span>
+                      <span style={{ color: PURPLE }}>!</span>
+                    </div>
+                    {showPairing && <>
+                      <div style={{ borderTop: "1px solid #2D2D3E", marginBottom: 14 }} />
+                      <div style={{ fontFamily: `'${f.name}', serif`, fontWeight: weight, fontSize: 20, lineHeight: 1.3, color: "#F1F5F9", marginBottom: 10 }}>
+                        {SAMPLE_HEADING}
+                      </div>
+                      <div style={{ fontFamily: `'${bodyFont}', sans-serif`, fontSize: 14, lineHeight: 1.7, color: "#94A3B8", fontWeight: 400 }}>
+                        {SAMPLE_BODY_1}
+                        <span style={{ color: LINK_DARK, textDecoration: "underline", cursor: "pointer", fontWeight: 500 }}>{SAMPLE_BODY_LINK}</span>
+                        {SAMPLE_BODY_2}
+                      </div>
+                      <div style={{ marginTop: 10, fontSize: 11, color: "#A78BFA", fontFamily: `'${bodyFont}', sans-serif`, fontWeight: 500 }}>
+                        Display: {f.name} · Body: {bodyFont}
+                      </div>
+                    </>}
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+
+          {filtered.length === 0 && (
+            <div style={{ textAlign: "center", padding: 40, color: "#94A3B8" }}>
+              {showFavsOnly ? "No favorites yet — star some fonts above" : "No fonts in this category"}
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById("root"));
+    root.render(<FontExplorer />);
+  </script>
+</body>
+
+</html>
